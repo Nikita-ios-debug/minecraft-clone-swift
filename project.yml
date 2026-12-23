@@ -2,14 +2,15 @@ name: MinecraftClone
 options:
   bundleIdPrefix: com.minecraftclone
   deploymentTarget:
-    iOS: "15.0"
+    iOS: "16.0"
   createIntermediateGroups: true
 
 settings:
   base:
-    SWIFT_VERSION: "5.0"
+    SWIFT_VERSION: "5.9"
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_TEAM: ""
 
 targets:
   MinecraftClone:
@@ -30,3 +31,4 @@ targets:
         INFOPLIST_KEY_GCSupportsControllerUserInteraction: YES
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: NO
+        SWIFT_STRICT_CONCURRENCY: minimal

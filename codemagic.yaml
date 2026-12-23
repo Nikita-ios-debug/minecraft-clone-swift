@@ -1,4 +1,4 @@
-workflows:
+ workflows:
   ios-unsigned:
     name: iOS Unsigned IPA
     max_build_duration: 60
@@ -9,28 +9,51 @@ workflows:
         XCODE_SCHEME: "MinecraftClone"
     scripts:
       - name: Install xcodegen
-        script: brew install xcodegen
+        script: |
+          brew install xcodegen
       - name: Generate Xcode project
-        script: xcodegen generate
+        script: |
+          xcodegen generate
       - name: Build unsigned IPA
         script: |
-          set -e
+          set -euo pipefail
+
           xcodebuild \
             -project "$XCODE_PROJECT" \
             -scheme "$XCODE_SCHEME" \
             -sdk iphoneos \
             -configuration Release \
-            -archivePath "$CM_BUILD_DIR/build/App.xcarchive" \
+            -derivedDataPath "$CM_BUILD_DIR/DerivedData" \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS="" \
-            archive
+            ONLY_ACTIVE_ARCH=NO \
+            build
+
+          APP=$(find "$CM_BUILD_DIR/DerivedData/Build/Products" -name "*.app" | head -n 1)
+
+          echo "=== Found app ==="
+          echo "$APP"
+          ls -la "$APP" || true
+          du -sh "$APP" || true
+
+          if [ -z "$APP" ] || [ ! -d "$APP" ]; then
+            echo "ERROR: .app not found"
+            find "$CM_BUILD_DIR/DerivedData" -name "*.app" -print || true
+            exit 1
+          fi
+
+          rm -rf Payload
           mkdir -p Payload
-          APP=$(find build/App.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
           cp -R "$APP" Payload/
-          zip -r MinecraftClone-unsigned.ipa Payload
-          ls -la MinecraftClone-unsigned.ipa
+
+          rm -f MinecraftClone-unsigned.ipa
+          zip -qr MinecraftClone-unsigned.ipa Payload
+
+          echo "=== IPA ==="
+          ls -lh MinecraftClone-unsigned.ipa
+          unzip -l MinecraftClone-unsigned.ipa | head -40
     artifacts:
       - MinecraftClone-unsigned.ipa

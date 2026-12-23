@@ -280,13 +280,22 @@ final class ChunkBuilder {
 final class Player {
     let node = SCNNode(), cameraNode = SCNNode()
     var isGrounded = false, yaw: Float = 0, pitch: Float = 0
-    init() {
+        init() {
         let shape = SCNCapsule(capRadius: 0.3, height: 1.7)
-        node.physicsBody = SCNPhysicsBody(type: .dynamic, shape: SCNPhysicsShape(shape: shape))
-        node.physicsBody?.allowsRotation = false; node.physicsBody?.friction = 0; node.physicsBody?.restitution = 0
-        node.physicsBody?.angularDamping = 1; node.physicsBody?.damping = 0.9
-        node.physicsBody?.categoryBitMask = 1; node.physicsBody?.collisionBitMask = 2; node.physicsBody?.contactTestBitMask = 2
-        cameraNode.camera = SCNCamera(); cameraNode.camera?.zNear = 0.05; cameraNode.camera?.zFar = 300; cameraNode.camera?.fieldOfView = 75
+        let physicsShape = SCNPhysicsShape(geometry: shape, options: nil)
+        node.physicsBody = SCNPhysicsBody(type: .dynamic, shape: physicsShape)
+        node.physicsBody?.friction = 0
+        node.physicsBody?.restitution = 0
+        node.physicsBody?.angularDamping = 1
+        node.physicsBody?.damping = 0.9
+        node.physicsBody?.angularVelocityFactor = SCNVector3(0, 0, 0)
+        node.physicsBody?.categoryBitMask = 1
+        node.physicsBody?.collisionBitMask = 2
+        node.physicsBody?.contactTestBitMask = 2
+        cameraNode.camera = SCNCamera()
+        cameraNode.camera?.zNear = 0.05
+        cameraNode.camera?.zFar = 300
+        cameraNode.camera?.fieldOfView = 75
         cameraNode.position = SCNVector3(0, 0.7, 0)
         node.addChildNode(cameraNode)
     }

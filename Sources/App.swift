@@ -1,19 +1,22 @@
 import SwiftUI
+import UIKit
 
 @main
 struct MinecraftCloneApp: App {
     var body: some Scene {
         WindowGroup {
-            GameViewRepresentable()
-                .ignoresSafeArea()
-                .statusBarHidden(true)
+            MainMenuView()
         }
     }
 }
 
 struct GameViewRepresentable: UIViewControllerRepresentable {
+    let onExit: () -> Void
+
     func makeUIViewController(context: Context) -> GameViewController {
-        GameViewController()
+        let controller = GameViewController()
+        controller.onExit = onExit
+        return controller
     }
 
     func updateUIViewController(_ vc: GameViewController, context: Context) {}
